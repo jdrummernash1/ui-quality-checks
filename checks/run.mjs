@@ -2,7 +2,7 @@
 // Runs ui-checks.js against a page in a headless Chrome, Chromium or Edge, in light and dark, and prints a report.
 // No npm packages: it talks to the browser over the DevTools protocol with Node's built-in WebSocket (Node 22 or newer).
 //
-//   node checks/run.mjs <url or file> [--width 1280] [--height 900] [--modes light,dark] [--checks tap,contrast,size,overlap,jump]
+//   node checks/run.mjs <url or file> [--width 1280] [--height 900] [--modes light,dark] [--checks tap,contrast,size,overlap,jump,calm,firstscreen,wording] [--watch 4000] [--selector .card]
 //
 // The browser is found in the usual install places, or set BROWSER to its full path.
 // Exit code: 0 when every check passes in every mode, 1 when any check fails, 2 when the run itself fails.
@@ -16,11 +16,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const target = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
-if (!target) { console.log('usage: node checks/run.mjs <url or file> [--width 1280] [--height 900] [--modes light,dark] [--checks tap,contrast,size,overlap,jump]'); process.exit(2); }
+if (!target) { console.log('usage: node checks/run.mjs <url or file> [--width 1280] [--height 900] [--modes light,dark] [--checks tap,contrast,size,overlap,jump,calm,firstscreen,wording] [--watch 4000] [--selector .card]'); process.exit(2); }
 const url = /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(resolve(target)).href;
 const W = +opt('width', 1280), H = +opt('height', 900);
 const MODES = opt('modes', 'light,dark').split(',');
-const CHECKS = opt('checks', 'tap,contrast,size,overlap,jump').split(',');
+const CHECKS = opt('checks', 'tap,contrast,size,overlap,jump,calm,firstscreen,wording').split(',');
+const OPTS = { watch: +opt('watch', 4000) }; if (opt('selector')) OPTS.selector = opt('selector');   // calm watch time (ms) and the card selector for calm and firstscreen
 
 const candidates = [
   process.env.BROWSER,
@@ -68,7 +69,7 @@ try {
     for (let i = 0; i < 40; i++) { await sleep(250); if (await evaluate('document.readyState') === 'complete') break; }
     await sleep(800);
     await evaluate(script);
-    const res = await evaluate('(async () => { const out = []; for (const c of ' + JSON.stringify(CHECKS) + ') out.push(await uiChecks[c]()); return out; })()');
+    const res = await evaluate('(async () => { const out = []; for (const c of ' + JSON.stringify(CHECKS) + ') out.push(await uiChecks[c](' + JSON.stringify(OPTS) + ')); return out; })()');
     console.log('\n' + url + ' at ' + W + ' x ' + H + ', ' + mode);
     for (const r of res) {
       if (!r.ok) failed++;

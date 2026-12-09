@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First screen: content starts right away</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.card { border: 1px solid #888; border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+</style>
+</head>
+<body>
+<h1>Today</h1>
+<p>A short intro, then the first card.</p>
+<div class="grid">
+  <div class="card"><h2>Weather</h2><p>Sunny, 22 degrees. Light wind from the west.</p></div>
+  <div class="card"><h2>Calendar</h2><p>Two things today: a call at ten and a walk at five.</p></div>
+  <div class="card"><h2>Deliveries</h2><p>One parcel on its way, due tomorrow.</p></div>
+</div>
+</body>
+</html>

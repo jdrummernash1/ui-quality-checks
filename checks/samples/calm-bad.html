@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm: live updates that shove cards around</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.card { border: 1px solid #888; border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+</style>
+</head>
+<body>
+<h1>Live readings</h1>
+<div id="banner"></div>
+<div class="grid">
+  <div class="card"><h2>Temperature</h2><p id="t">21.0 degrees</p></div>
+  <div class="card"><h2>Power</h2><p id="p">340 watts</p></div>
+  <div class="card" id="notes"><h2>Notices</h2><p>All quiet.</p></div>
+</div>
+<script>
+// bad, on purpose: a banner comes and goes above the cards (every card moves), the Power card is rebuilt from scratch on
+// every update, and the Notices card is emptied while it "reloads"
+let i = 0;
+setInterval(() => { i++;
+  document.getElementById('banner').innerHTML = i % 2 ? '<p style="padding:20px;border:1px solid">New reading arrived</p>' : '';
+  const old = document.getElementById('p').closest('.card'), fresh = document.createElement('div');
+  fresh.className = 'card'; fresh.innerHTML = '<h2>Power</h2><p id="p">' + (300 + i) + ' watts</p>'; old.replaceWith(fresh);
+  document.getElementById('notes').innerHTML = i % 2 ? '<h2>Notices</h2><p>All quiet.</p>' : ''; }, 700);
+</script>
+</body>
+</html>

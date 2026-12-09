@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI quality checks</title>
-<meta name="description" content="Browser checks that keep an interface easy to tap, easy to read and calm: tap targets, contrast, matching sizes, overlaps and layout jumps.">
+<meta name="description" content="Browser checks that keep an interface easy to tap, easy to read and calm: tap targets, contrast, matching sizes, overlaps, layout jumps, calm live updates, the first screen and wording.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -47,7 +47,7 @@
 </section>
 
 <h2 id="checks">The checks</h2>
-<p>Each one comes from a rule that was learned the hard way while building a busy, always-on dashboard. The first five are ready to run today; the rest are described here and their code will follow.</p>
+<p>Each one comes from a rule that was learned the hard way while building a busy, always-on dashboard. All eight are ready to run, each with a good and a bad sample page.</p>
 <div class="grid">
   <div class="card">
     <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" class="s-rule" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="24" cy="24" r="11" class="f-acc"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6" class="s-ink" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -76,24 +76,24 @@
   </div>
   <div class="card">
     <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30c6-10 10 10 16 0s10 10 16 0" fill="none" class="s-muted" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M4 22h40" class="s-acc" stroke-width="3.5" stroke-linecap="round"/></svg>
-    <h3>Calm live updates</h3><p>When live data arrives, nothing on screen moves, blanks or rebuilds unless a person acted. Cards are placed once, before they show, and keep their place.</p>
-    <p><span class="tag">method</span>code to follow</p>
+    <h3>Calm live updates</h3><p>When live data arrives, nothing on screen moves, blanks or rebuilds unless a person acted. Cards are placed once, before they show, and keep their place. The check watches the page for a few seconds with no one touching it.</p>
+    <p><span class="tag">ready</span><code>calm</code></p>
   </div>
   <div class="card">
     <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="3" width="24" height="42" rx="5" fill="none" class="s-ink" stroke-width="3"/><rect x="16" y="9" width="16" height="9" rx="2" class="f-acc"/><path d="M8 26h32" class="s-acc" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
-    <h3>First screen</h3><p>The first card of every page starts on the first screen, on a phone and on a desktop, and no tall card is mostly empty space.</p>
-    <p><span class="tag">method</span>code to follow</p>
+    <h3>First screen</h3><p>The first card of every page starts on the first screen, on a phone and on a desktop, and no tall card is mostly empty space (less than 40 % of its height holding content).</p>
+    <p><span class="tag">ready</span><code>firstscreen</code></p>
   </div>
   <div class="card">
     <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36v24H20l-9 8v-8H6z" fill="none" class="s-ink" stroke-width="3" stroke-linejoin="round"/><path d="M14 20l5 5 10-10" fill="none" class="s-acc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h3>Wording</h3><p>No "1 items" plurals, doubled words or typos; a calm line instead of an error for things not set up yet; and a short intro on every page.</p>
-    <p><span class="tag">method</span>code to follow</p>
+    <h3>Wording</h3><p>No "1 items" plurals and no doubled words, even across tags. Typos, a calm line for things not set up yet and a short intro on every page still need a person's read.</p>
+    <p><span class="tag">ready</span><code>wording</code></p>
   </div>
 </div>
 
 <h2 id="run">Run them</h2>
 <figure>
-  <svg viewBox="0 0 900 170" role="img" aria-label="The flow: your page opens in a headless browser, in light then dark, the five checks run, and a report lists OK or each problem">
+  <svg viewBox="0 0 900 170" role="img" aria-label="The flow: your page opens in a headless browser, in light then dark, the eight checks run, and a report lists OK or each problem">
     <g stroke-width="2.5">
       <rect x="10" y="40" width="180" height="90" rx="14" class="f-card s-ink"/>
       <rect x="250" y="40" width="180" height="90" rx="14" class="f-card s-ink"/>
@@ -104,7 +104,7 @@
       <path d="M196 85h46M232 76l10 9-10 9"/><path d="M436 85h46M472 76l10 9-10 9"/><path d="M676 85h46M712 76l10 9-10 9"/>
     </g>
     <g font-weight="700" font-size="17" text-anchor="middle" class="f-ink">
-      <text x="100" y="80">Your page</text><text x="340" y="80">Headless browser</text><text x="580" y="80">Five checks</text><text x="810" y="80">Report</text>
+      <text x="100" y="80">Your page</text><text x="340" y="80">Headless browser</text><text x="580" y="80">Eight checks</text><text x="810" y="80">Report</text>
     </g>
     <g font-size="14" text-anchor="middle" class="f-muted">
       <text x="100" y="104">a URL or a file</text><text x="340" y="104">light, then dark</text><text x="580" y="104">tap, contrast, size…</text><text x="810" y="104">OK or each problem</text>
@@ -115,7 +115,7 @@
 <pre><code>node checks/run.mjs https://example.com --width 412
 node checks/run.mjs my-page.html --width 1280 --modes light,dark</code></pre>
 <p><b>In the browser console</b>: paste <a href="https://github.com/jdrummernash1/ui-quality-checks/blob/main/checks/ui-checks.js"><code>checks/ui-checks.js</code></a>, then run <code>await uiChecks.all()</code>. Each check is also on its own: <code>uiChecks.tap()</code>, <code>uiChecks.contrast()</code> and so on.</p>
-<p>Try it on the two sample pages in <code>checks/</code>: one breaks every rule on purpose, the other passes them all.</p>
+<p>Try it on the sample pages: <code>checks/sample-bad.html</code> breaks the first five rules on purpose and <code>checks/sample-good.html</code> passes them; <code>checks/samples/</code> holds a good and a bad page for <code>calm</code>, <code>first-screen</code> and <code>wording</code>. <code>calm</code> and <code>firstscreen</code> find cards by a common selector; pass <code>--selector</code> to name yours.</p>
 
 <h2>Why these checks</h2>
 <table>
@@ -126,6 +126,9 @@ node checks/run.mjs my-page.html --width 1280 --modes light,dark</code></pre>
     <tr><td>Matching sizes</td><td>A toolbar that looks unfinished.</td></tr>
     <tr><td>No overlaps</td><td>A tap that opens a menu instead of the switch under it.</td></tr>
     <tr><td>No jumps</td><td>Losing your place every time something opens.</td></tr>
+    <tr><td>Calm live updates</td><td>A tap that lands on the wrong card because everything just shifted.</td></tr>
+    <tr><td>First screen</td><td>Opening a page and seeing nothing useful until you scroll.</td></tr>
+    <tr><td>Wording</td><td>"1 devices" reads as careless, and careless makes people doubt the numbers.</td></tr>
   </tbody>
 </table>
 

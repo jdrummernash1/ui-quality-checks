@@ -1,5 +1,5 @@
 /*
- * ui-checks.js: five browser checks for any web page, with no dependencies.
+ * ui-checks.js: eight browser checks for any web page, with no dependencies.
  *
  *   tap      every visible control has a hit area of at least 44 x 44 px (aim for 48)
  *   contrast text meets WCAG AA against its real background (4.5:1, or 3:1 for large text)
@@ -7,6 +7,12 @@
  *   overlap  no two controls overlap each other (nesting is fine)
  *   jump     opening or closing an expandable (details, aria-expanded) never moves the control you tapped
  *            on screen (new content grows below it, or the page keeps it anchored)
+ *   calm     while live data updates the page and no one touches it, no card moves, resizes, blanks or is rebuilt
+ *   firstscreen  the first card starts on the first screen, and no tall card is mostly empty space
+ *   wording  no "1 devices" style plurals after the number one, and no doubled words ("the the")
+ *
+ * calm and firstscreen look for cards with uiChecks.CARDS ([data-card], .card, .panel, article, section, [role=region]);
+ * pass {selector: '...'} to name your own, e.g. await uiChecks.calm({selector: '.tile', watch: 6000}).
  *
  * Use it three ways:
  *   1. Paste this file into the browser console, then run: await uiChecks.all()
@@ -187,8 +193,110 @@
     return out;
   }
 
+  // ---------- cards (shared by calm and firstscreen) ----------
+  // A "card" is a boxed block of content. Pass {selector} when your page uses other markup.
+  const CARDS = '[data-card], .card, .panel, article, section, [role=region]';
+  const cardsOf = sel => {
+    const found = [...document.querySelectorAll(sel || CARDS)].filter(e => { if (!shown(e)) return false; const b = e.getBoundingClientRect(); return b.width > 40 && b.height > 16; });
+    return found.filter(e => !found.some(o => o !== e && o.contains(e)));   // top-level cards only: a card inside a card is part of it
+  };
+  const pageBox = e => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height }; };
+
+  // ---------- calm ----------
+  // Watches the page for a while (default 4 s) with no one touching it. Live data may change words and numbers inside a card,
+  // but no card may move, change size, go blank, or be removed and rebuilt. A tap, key or scroll by a person starts a fresh
+  // baseline: a change that follows a person's action is fine.
+  async function calm(opts) {
+    const o = opts || {}, watch = o.watch || 4000, every = o.every || 100, tol = o.tolerance || 2;
+    const problems = [], seen = new Set();
+    const add = (k, s) => { if (!seen.has(k)) { seen.add(k); problems.push(s); } };
+    let base = [];
+    const snap = () => { base = cardsOf(o.selector).map(e => ({ e, name: label(e), b: pageBox(e), text: e.textContent.trim().length > 0 })); };
+    const evs = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    evs.forEach(t => addEventListener(t, snap, { capture: true, passive: true }));
+    const stop = () => evs.forEach(t => removeEventListener(t, snap, { capture: true }));
+    snap();
+    if (!base.length) { stop(); return { name: 'calm', ok: true, problems, notes: ['no cards found (pass {selector} to name them)'] }; }
+    const t0 = performance.now();
+    while (performance.now() - t0 < watch) {
+      await wait(every);
+      base.forEach(c => {
+        const n = c.name;
+        if (!c.e.isConnected) { add('gone' + n, n + ' was removed or rebuilt while the page updated'); return; }
+        if (!shown(c.e)) { add('hid' + n, n + ' disappeared while the page updated'); return; }
+        const b = pageBox(c.e);
+        const dx = b.x - c.b.x, dy = b.y - c.b.y, dw = b.w - c.b.w, dh = b.h - c.b.h;
+        if (Math.abs(dx) > tol || Math.abs(dy) > tol) add('mv' + n, n + ' moved ' + Math.round(dx) + ', ' + Math.round(dy) + ' px with no one touching the page');
+        else if (Math.abs(dw) > tol || Math.abs(dh) > tol) add('sz' + n, n + ' changed size by ' + Math.round(dw) + ' x ' + Math.round(dh) + ' px with no one touching the page');
+        if (c.text && !c.e.textContent.trim()) add('blank' + n, n + ' went blank while the page updated');
+      });
+    }
+    stop();
+    return { name: 'calm', ok: !problems.length, problems };
+  }
+
+  // ---------- firstscreen ----------
+  // The first card starts on the first screen (seen from the top of the page), and no card taller than half the window is
+  // mostly empty: less than 40 % of its height holds text, pictures or controls.
+  function firstscreen(opts) {
+    const o = opts || {}, problems = [], fill = o.fill || 0.4;
+    const cards = cardsOf(o.selector);
+    if (!cards.length) return { name: 'firstscreen', ok: true, problems, notes: ['no cards found (pass {selector} to name them)'] };
+    const first = cards.map(e => ({ e, b: pageBox(e) })).sort((a, c) => a.b.y - c.b.y || a.b.x - c.b.x)[0];
+    if (first.b.y >= innerHeight) problems.push('the first card, ' + label(first.e) + ', starts ' + Math.round(first.b.y) + ' px down: below the first screen (' + innerHeight + ' px)');
+    cards.forEach(c => {
+      const cb = pageBox(c); if (cb.h < innerHeight / 2) return;
+      // the vertical stretches of the card that hold content: text lines, media and controls
+      const spans = [];
+      const put = r => { if (r.height > 0 && r.width > 0) spans.push([r.top + scrollY, r.bottom + scrollY]); };
+      const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent.trim() || !n.parentElement || !shown(n.parentElement)) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach(put);
+      }
+      c.querySelectorAll('img, svg, canvas, video, iframe, input, select, textarea, button, meter, progress').forEach(m => { if (shown(m) && !(m.parentElement && m.parentElement.closest('svg'))) put(m.getBoundingClientRect()); });
+      spans.sort((a, b) => a[0] - b[0]);
+      let used = 0, end = -Infinity;
+      spans.forEach(([a, b]) => { a = Math.max(a, cb.y); b = Math.min(b, cb.y + cb.h); if (b <= a) return; if (a >= end) { used += b - a; end = b; } else if (b > end) { used += b - end; end = b; } });
+      const share = used / cb.h;
+      if (share < fill) problems.push(label(c) + ' is ' + Math.round(cb.h) + ' px tall but only ' + Math.round(share * 100) + ' % of it holds content');
+    });
+    return { name: 'firstscreen', ok: !problems.length, problems, notes: ['first card ' + label(first.e) + ' starts at ' + Math.round(first.b.y) + ' px'] };
+  }
+
+  // ---------- wording ----------
+  // "1 devices" style plurals after the number one, and the same word twice in a row ("the the").
+  // Units and words that only look plural (1 ms, 1 news, 1 status) are skipped; add your own with {allow: [...]}.
+  const SINGULAR_OK = ['ms', 'mbps', 'kbps', 'gbps', 'bps', 'fps', 'rpm', 'yes', 'this', 'its', 'was', 'has', 'plus', 'minus', 'news', 'series', 'species', 'means', 'analysis', 'chassis', 'lens', 'atlas', 'alias', 'canvas', 'thus', 'versus', 'gps', 'dns', 'ios', 'aws', 'css'];
+  const DOUBLE_OK = ['had', 'that', 'bye', 'no', 'yeah', 'ha', 'la', 'so', 'very', 'knock', 'chop', 'pom', 'ta', 'go', 'tut', 'tsk', 'dum', 'na', 'do', 'boo', 'ho', 'hip'];
+  function wording(opts) {
+    const o = opts || {}, problems = [], seen = new Set();
+    const allow = new Set(SINGULAR_OK.concat((o.allow || []).map(s => String(s).toLowerCase())));
+    const add = s => { if (!seen.has(s)) { seen.add(s); problems.push(s); } };
+    const near = (t, i) => '"' + t.slice(Math.max(0, i - 20), i + 30).trim() + '"';
+    // the text a person reads, one block at a time (a block = an element with its own text that holds no other block)
+    const blocks = [...document.querySelectorAll('body *')].filter(e => !e.closest('script, style, noscript, code, pre, textarea, [contenteditable]') && shown(e)
+      && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+      && ![...e.children].some(k => /^(block|flex|grid|list-item|table)/.test(getComputedStyle(k).display)));
+    const texts = new Set(blocks.map(e => (e.innerText || e.textContent).replace(/\s+/g, ' ').trim()).filter(Boolean));
+    texts.forEach(t => {
+      const one = /(^|[^\d.,\/:-])1\s+([A-Za-z]+s)\b/g;
+      for (let m; (m = one.exec(t));) {
+        const w = m[2].toLowerCase();
+        if (allow.has(w) || w.length < 3 || /(ss|us|is)$/.test(w)) continue;
+        add('"1 ' + m[2] + '" should be singular, in: ' + near(t, m.index));
+      }
+      const dbl = /\b([A-Za-z]+)\s+\1\b/gi;
+      for (let m; (m = dbl.exec(t));) {
+        if (DOUBLE_OK.includes(m[1].toLowerCase())) continue;
+        add('doubled word "' + m[0] + '", in: ' + near(t, m.index));
+      }
+    });
+    return { name: 'wording', ok: !problems.length, problems };
+  }
+
   async function all(opts) {
-    const res = [tap(), contrast(), size(), overlap(), await jump(opts)];
+    const res = [tap(), contrast(), size(), overlap(), await jump(opts), await calm(opts), firstscreen(opts), wording(opts)];
     if (typeof console !== 'undefined' && !(opts && opts.quiet)) {
       res.forEach(r => {
         console.log((r.ok ? 'OK   ' : 'FAIL ') + r.name + (r.ok ? '' : ' (' + r.problems.length + ')'));
@@ -199,5 +307,5 @@
     return res;
   }
 
-  root.uiChecks = { tap, contrast, size, overlap, jump, all, MIN };
+  root.uiChecks = { tap, contrast, size, overlap, jump, calm, firstscreen, wording, all, MIN, CARDS };
 })(typeof window !== 'undefined' ? window : globalThis);

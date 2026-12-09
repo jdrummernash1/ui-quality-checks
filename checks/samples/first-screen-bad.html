@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First screen: a tall empty header pushes the cards down</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: start; }
+.card { border: 1px solid #888; border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+.hero { height: 1400px; }
+.tall { height: 900px; }
+</style>
+</head>
+<body>
+<!-- bad, on purpose: a huge empty header pushes the first card off the first screen, and one tall card holds one line -->
+<div class="hero"><h1>Today</h1></div>
+<div class="grid">
+  <div class="card"><h2>Weather</h2><p>Sunny, 22 degrees.</p></div>
+  <div class="card tall"><h2>Calendar</h2><p>Nothing today.</p></div>
+</div>
+</body>
+</html>

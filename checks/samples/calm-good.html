@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm: live numbers that keep their place</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.card { border: 1px solid #888; border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+.num { font-variant-numeric: tabular-nums; display: inline-block; min-width: 4ch; }
+</style>
+</head>
+<body>
+<h1>Live readings</h1>
+<p>Numbers change every half second, inside cards that keep their place and size.</p>
+<div class="grid">
+  <div class="card"><h2>Temperature</h2><p><span class="num" id="t">21.0</span> degrees</p></div>
+  <div class="card"><h2>Power</h2><p><span class="num" id="p">340</span> watts</p></div>
+  <div class="card"><h2>Notices</h2><p id="n">All quiet.</p></div>
+</div>
+<script>
+// good: values update in place; nothing is inserted above the cards and no card is rebuilt
+let i = 0;
+setInterval(() => { i++; document.getElementById('t').textContent = (21 + (i % 10) / 10).toFixed(1);
+  document.getElementById('p').textContent = String(300 + (i * 37) % 99);
+  document.getElementById('n').textContent = i % 2 ? 'All quiet.' : 'Still quiet.'; }, 500);
+</script>
+</body>
+</html>

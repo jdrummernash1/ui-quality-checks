@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wording: counts that read right</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.card { border: 1px solid #888; border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+</style>
+</head>
+<body>
+<h1>Devices</h1>
+<p>A short intro: what is connected right now.</p>
+<div class="grid">
+  <div class="card"><h2>Lights</h2><p>1 device on, 3 devices off.</p></div>
+  <div class="card"><h2>Network</h2><p>1 Mbps up, ping 1 ms. Status: fine.</p></div>
+  <div class="card"><h2>Updates</h2><p>1 update waiting. Battery: 1.5 hours left, 21 minutes to charge.</p></div>
+</div>
+</body>
+</html>
