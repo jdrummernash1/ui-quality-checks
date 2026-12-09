@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page with problems on purpose</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } .faint { color: #555 !important; } }
+.bar { display: flex; gap: 8px; margin: 12px 0; }
+.bar button { padding: 12px 16px; font: inherit; }
+.bar button.tall { padding: 20px 16px; }          /* size: not the same height as its siblings */
+.tiny { width: 24px; height: 24px; padding: 0; }   /* tap: under 44 px */
+.faint { color: #bbb; }                            /* contrast: too light on white */
+.stack { position: relative; height: 60px; }
+.stack button { position: absolute; top: 0; padding: 14px 20px; }
+.stack .b { left: 40px; }                          /* overlap: sits on top of .a */
+.shove { margin: 0; }
+details[open] ~ .shove { margin-top: 0; }
+</style>
+</head>
+<body>
+<h1>Sample page</h1>
+<p class="faint">This grey line is too faint to read.</p>
+<div class="bar"><button>Save</button><button class="tall">Share</button><button class="tiny" aria-label="Close">x</button></div>
+<div class="stack"><button class="a">First</button><button class="b">Second</button></div>
+<p>Some text above the expandable.</p>
+<button id="grow" aria-expanded="false">Show more</button>
+<script>
+// jump: opening adds a block ABOVE the button, so the button moves down
+document.getElementById('grow').addEventListener('click', e => {
+  const b = e.currentTarget, open = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!open));
+  if (!open) { const d = document.createElement('div'); d.id = 'extra'; d.style.height = '120px'; d.textContent = 'Extra block'; b.before(d); }
+  else document.getElementById('extra').remove();
+});
+</script>
+</body>
+</html>

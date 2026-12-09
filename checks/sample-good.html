@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page that passes</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+@media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+.bar { display: flex; gap: 8px; margin: 12px 0; }
+.bar button { min-height: 48px; min-width: 48px; padding: 0 16px; font: inherit; }
+summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Sample page</h1>
+<p>Every line here reads clearly in light and dark.</p>
+<div class="bar"><button>Save</button><button>Share</button><button aria-label="Close">x</button></div>
+<details><summary>Show more</summary><p>The extra text opens below the control, so nothing above it moves.</p></details>
+</body>
+</html>

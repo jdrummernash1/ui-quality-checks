@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI quality checks</title>
+<meta name="description" content="Browser checks that keep an interface easy to tap, easy to read and calm: tap targets, contrast, matching sizes, overlaps and layout jumps.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" class="f-acc"/><path d="M10 16.5l4 4 8-9" fill="none" class="s-accink" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>UI quality checks</a>
+  <nav><a href="#checks">Checks</a><a href="#run">Run them</a><a href="https://github.com/jdrummernash1/ui-quality-checks">GitHub</a></nav>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="kick">Small checks, calm screens</div>
+    <h1>Catch the problems people feel before they feel them.</h1>
+    <p class="lead">A handful of browser checks that keep an interface easy to tap, easy to read and steady while it updates. They run on any web page, in light and dark, with no packages to install.</p>
+    <div class="cta"><a class="btn pri" href="#run">Run them on a page</a><a class="btn" href="https://github.com/jdrummernash1/ui-quality-checks">See the code</a></div>
+  </div>
+  <svg class="art" viewBox="0 0 420 300" role="img" aria-label="A card with a 44 pixel tap target measured out, a contrast swatch and a row of same-size buttons">
+    <rect x="20" y="20" width="380" height="260" rx="20" class="f-card s-rule" stroke-width="2"/>
+    <rect x="44" y="44" width="200" height="16" rx="8" class="f-ink"/>
+    <rect x="44" y="72" width="150" height="10" rx="5" class="f-muted"/>
+    <rect x="44" y="90" width="170" height="10" rx="5" class="f-muted"/>
+    <!-- tap target with measure lines -->
+    <rect x="300" y="44" width="70" height="70" rx="14" class="f-soft"/>
+    <circle cx="335" cy="79" r="14" class="f-acc"/>
+    <path d="M300 128h70M300 122v12M370 122v12" class="s-acc" stroke-width="2"/>
+    <text x="335" y="148" text-anchor="middle" font-size="14" font-weight="700" class="f-acc">44 px</text>
+    <!-- contrast swatch -->
+    <rect x="44" y="124" width="64" height="64" rx="12" class="f-ink"/>
+    <rect x="108" y="124" width="64" height="64" rx="12" class="f-paper s-rule" stroke-width="2"/>
+    <text x="76" y="162" text-anchor="middle" font-size="18" font-weight="800" class="f-paper">Aa</text>
+    <text x="140" y="162" text-anchor="middle" font-size="18" font-weight="800" class="f-ink">Aa</text>
+    <text x="190" y="162" font-size="14" font-weight="700" class="f-muted">4.5 : 1</text>
+    <!-- same-size buttons -->
+    <g class="s-ink" stroke-width="2.5" fill="none">
+      <rect x="44" y="214" width="96" height="44" rx="22"/><rect x="152" y="214" width="96" height="44" rx="22"/><rect x="260" y="214" width="96" height="44" rx="22"/>
+    </g>
+    <path d="M30 236h8M362 236h8" class="s-acc" stroke-width="2"/>
+    <path d="M44 268h312" class="s-acc" stroke-width="2" stroke-dasharray="4 5"/>
+  </svg>
+</section>
+
+<h2 id="checks">The checks</h2>
+<p>Each one comes from a rule that was learned the hard way while building a busy, always-on dashboard. The first five are ready to run today; the rest are described here and their code will follow.</p>
+<div class="grid">
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" class="s-rule" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="24" cy="24" r="11" class="f-acc"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6" class="s-ink" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <h3>Tap targets</h3><p>Every button, link, switch and chip has a hit area of at least 44 by 44 px; aim for 48. Small icons pass when an invisible padding area really receives the tap, tested by hit testing 22 px from the centre.</p>
+    <p><span class="tag">ready</span><code>tap</code></p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" class="s-ink" stroke-width="3"/><path d="M24 5a19 19 0 0 1 0 38z" class="f-ink"/><circle cx="24" cy="24" r="6" class="f-acc"/></svg>
+    <h3>Contrast, light and dark</h3><p>Text meets WCAG AA against the background it really sits on: 4.5 to 1, or 3 to 1 for large text. Run in both colour schemes. Text over a photo or gradient is listed for a look by eye.</p>
+    <p><span class="tag">ready</span><code>contrast</code></p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g class="s-ink" stroke-width="3" fill="none"><rect x="4" y="16" width="11" height="16" rx="4"/><rect x="18.5" y="16" width="11" height="16" rx="4"/><rect x="33" y="16" width="11" height="16" rx="4"/></g><path d="M2 38h44" class="s-acc" stroke-width="2.5" stroke-dasharray="3 3"/></svg>
+    <h3>Matching button sizes</h3><p>Buttons side by side in one bar or group share one height, and one width when they are icons only. One mismatched button makes a toolbar look broken.</p>
+    <p><span class="tag">ready</span><code>size</code></p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="20" height="20" rx="5" class="f-soft s-ink" stroke-width="3"/><rect x="25" y="20" width="18" height="18" rx="5" class="f-card s-acc" stroke-width="3"/><path d="M8 44h32" class="s-muted" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <h3>No overlaps</h3><p>No two controls cover each other, so one tap can never land on the wrong thing. Floating corner buttons and menus that only show on hover are the usual cause.</p>
+    <p><span class="tag">ready</span><code>overlap</code></p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="12" rx="4" class="f-ink"/><rect x="6" y="22" width="36" height="20" rx="4" fill="none" class="s-ink" stroke-width="3" stroke-dasharray="5 4"/><path d="M24 26v10M19 31l5 5 5-5" fill="none" class="s-acc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3>No layout jumps</h3><p>Opening or closing a section never moves the control you just tapped. New content grows below it, or the page keeps it anchored in place.</p>
+    <p><span class="tag">ready</span><code>jump</code></p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30c6-10 10 10 16 0s10 10 16 0" fill="none" class="s-muted" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M4 22h40" class="s-acc" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <h3>Calm live updates</h3><p>When live data arrives, nothing on screen moves, blanks or rebuilds unless a person acted. Cards are placed once, before they show, and keep their place.</p>
+    <p><span class="tag">method</span>code to follow</p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="3" width="24" height="42" rx="5" fill="none" class="s-ink" stroke-width="3"/><rect x="16" y="9" width="16" height="9" rx="2" class="f-acc"/><path d="M8 26h32" class="s-acc" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
+    <h3>First screen</h3><p>The first card of every page starts on the first screen, on a phone and on a desktop, and no tall card is mostly empty space.</p>
+    <p><span class="tag">method</span>code to follow</p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36v24H20l-9 8v-8H6z" fill="none" class="s-ink" stroke-width="3" stroke-linejoin="round"/><path d="M14 20l5 5 10-10" fill="none" class="s-acc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3>Wording</h3><p>No "1 items" plurals, doubled words or typos; a calm line instead of an error for things not set up yet; and a short intro on every page.</p>
+    <p><span class="tag">method</span>code to follow</p>
+  </div>
+</div>
+
+<h2 id="run">Run them</h2>
+<figure>
+  <svg viewBox="0 0 900 170" role="img" aria-label="The flow: your page opens in a headless browser, in light then dark, the five checks run, and a report lists OK or each problem">
+    <g stroke-width="2.5">
+      <rect x="10" y="40" width="180" height="90" rx="14" class="f-card s-ink"/>
+      <rect x="250" y="40" width="180" height="90" rx="14" class="f-card s-ink"/>
+      <rect x="490" y="40" width="180" height="90" rx="14" class="f-card s-ink"/>
+      <rect x="730" y="40" width="160" height="90" rx="14" class="f-soft s-acc"/>
+    </g>
+    <g class="s-acc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M196 85h46M232 76l10 9-10 9"/><path d="M436 85h46M472 76l10 9-10 9"/><path d="M676 85h46M712 76l10 9-10 9"/>
+    </g>
+    <g font-weight="700" font-size="17" text-anchor="middle" class="f-ink">
+      <text x="100" y="80">Your page</text><text x="340" y="80">Headless browser</text><text x="580" y="80">Five checks</text><text x="810" y="80">Report</text>
+    </g>
+    <g font-size="14" text-anchor="middle" class="f-muted">
+      <text x="100" y="104">a URL or a file</text><text x="340" y="104">light, then dark</text><text x="580" y="104">tap, contrast, size…</text><text x="810" y="104">OK or each problem</text>
+    </g>
+  </svg>
+</figure>
+<p><b>From Node</b> (version 22 or newer; it uses your installed Chrome, Chromium or Edge and no npm packages):</p>
+<pre><code>node checks/run.mjs https://example.com --width 412
+node checks/run.mjs my-page.html --width 1280 --modes light,dark</code></pre>
+<p><b>In the browser console</b>: paste <a href="https://github.com/jdrummernash1/ui-quality-checks/blob/main/checks/ui-checks.js"><code>checks/ui-checks.js</code></a>, then run <code>await uiChecks.all()</code>. Each check is also on its own: <code>uiChecks.tap()</code>, <code>uiChecks.contrast()</code> and so on.</p>
+<p>Try it on the two sample pages in <code>checks/</code>: one breaks every rule on purpose, the other passes them all.</p>
+
+<h2>Why these checks</h2>
+<table>
+  <thead><tr><th>Rule</th><th>What a person feels when it breaks</th></tr></thead>
+  <tbody>
+    <tr><td>44 px tap targets</td><td>Missed taps, the wrong button pressed on a phone or a wall tablet.</td></tr>
+    <tr><td>AA contrast in both themes</td><td>Grey text that vanishes in sunlight, or in dark mode at night.</td></tr>
+    <tr><td>Matching sizes</td><td>A toolbar that looks unfinished.</td></tr>
+    <tr><td>No overlaps</td><td>A tap that opens a menu instead of the switch under it.</td></tr>
+    <tr><td>No jumps</td><td>Losing your place every time something opens.</td></tr>
+  </tbody>
+</table>
+
+<div class="coffee">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path class="s-ink" d="M14 26h30v14a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z" fill="none" stroke-width="3.5"/><path class="s-ink" d="M44 30h4a6 6 0 0 1 0 12h-4" fill="none" stroke-width="3.5"/><path class="s-acc" d="M22 10c-3 4 3 6 0 10M30 8c-3 4 3 6 0 10M38 10c-3 4 3 6 0 10" fill="none" stroke-width="3" stroke-linecap="round"/><path class="s-ink" d="M10 58h40" stroke-width="3.5" stroke-linecap="round"/></svg>
+  <p>If these checks save you a bug report or two, you can buy me a coffee.</p>
+  <a class="btn pri" href="https://buymeacoffee.com/jdrummernash1" rel="noopener">Buy me a coffee</a>
+</div>
+</main>
+<footer><div class="wrap">MIT licence. Part of the Nashboard project. Also see the <a href="https://jdrummernash1.github.io/design-guides/">design guides</a> and <a href="https://jdrummernash1.github.io/autopilot/">autopilot</a>.</div></footer>
+</body>
+</html>
